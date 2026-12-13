@@ -1,0 +1,32 @@
+{
+  "name": "flash_sale",
+  "description": "Traffic burst from 2 RPS to 8 RPS and back to 2 RPS without injected faults.",
+  "version": "1.0.0",
+  "seed": 42,
+  "target_url": "http://127.0.0.1:8001",
+  "request_timeout_seconds": 10.0,
+  "max_concurrency": 10,
+  "max_total_requests": 500,
+  "request_mix": {
+    "checkout_weight": 0.8,
+    "user_lookup_weight": 0.2,
+    "order_create_weight": 0.0
+  },
+  "phases": [
+    {
+      "name": "healthy_baseline",
+      "duration_seconds": 15,
+      "target_rps": 2.0
+    },
+    {
+      "name": "flash_sale_burst",
+      "duration_seconds": 30,
+      "target_rps": 8.0
+    },
+    {
+      "name": "recovery",
+      "duration_seconds": 15,
+      "target_rps": 2.0
+    }
+  ]
+}

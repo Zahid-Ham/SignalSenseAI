@@ -1,0 +1,386 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "SignalSense AI SRE & Incident-Aware Budget Governor monitoring: per-service health state, active incidents by severity, governor control & operating modes, profile transitions, and budget exceptions.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": ["signalsense"],
+      "targetBlank": false,
+      "title": "SignalSense Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Governor Control Posture & Active Incidents",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Governor control mode: 0=disabled, 1=advisory, 2=automatic, 3=manual_override.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "blue", "text": "DISABLED" },
+                "1": { "color": "yellow", "text": "ADVISORY" },
+                "2": { "color": "green", "text": "AUTOMATIC" },
+                "3": { "color": "purple", "text": "MANUAL OVERRIDE" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_governor_control_mode",
+          "legendFormat": "Control Mode",
+          "refId": "A"
+        }
+      ],
+      "title": "Governor Control Mode",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Governor operating mode: 0=baseline, 1=healthy_optimised, 2=degraded, 3=incident, 4=recovering, 5=unknown, 6=manual_override, 7=faulted.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "blue", "text": "BASELINE" },
+                "1": { "color": "green", "text": "HEALTHY OPTIMISED" },
+                "2": { "color": "yellow", "text": "DEGRADED" },
+                "3": { "color": "red", "text": "INCIDENT" },
+                "4": { "color": "orange", "text": "RECOVERING" },
+                "5": { "color": "purple", "text": "UNKNOWN" },
+                "6": { "color": "purple", "text": "MANUAL OVERRIDE" },
+                "7": { "color": "red", "text": "FAULTED" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 5, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_governor_operating_mode",
+          "legendFormat": "Operating Mode",
+          "refId": "A"
+        }
+      ],
+      "title": "Governor Operating Mode",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Desired vs verified active Collector profile: 0=baseline, 1=healthy, 2=incident, 3=recovery, 4=unknown_health.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "blue", "text": "BASELINE" },
+                "1": { "color": "green", "text": "HEALTHY" },
+                "2": { "color": "red", "text": "INCIDENT" },
+                "3": { "color": "orange", "text": "RECOVERY" },
+                "4": { "color": "purple", "text": "UNKNOWN_HEALTH" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 10, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_governor_profile_state",
+          "legendFormat": "{{role}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Desired vs Verified Active Profile",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Currently active (un-resolved) incidents grouped by severity.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 2 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 16, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_incidents_active",
+          "legendFormat": "{{severity}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Incidents by Severity",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Latest completed governor profile deployment duration in seconds.",
+      "fieldConfig": {
+        "defaults": { "unit": "s", "decimals": 2, "noValue": "No transitions yet" },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 1 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_governor_deployment_duration_seconds",
+          "legendFormat": "Duration",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest Transition Duration",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "id": 101,
+      "title": "Per-Service Health State & Incident Timeline",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Per-service health state over time (0=unknown, 1=healthy, 2=recovering, 3=degraded, 4=incident).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "purple", "text": "unknown" },
+                "1": { "color": "green", "text": "healthy" },
+                "2": { "color": "orange", "text": "recovering" },
+                "3": { "color": "yellow", "text": "degraded" },
+                "4": { "color": "red", "text": "incident" }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "id": 6,
+      "options": { "alignValue": "left", "mergeValues": true, "showValue": "auto" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_service_health_state",
+          "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Service Health State Timeline",
+      "type": "state-timeline"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Governor operating mode timeline (0=baseline, 1=healthy_optimised, 2=degraded, 3=incident, 4=recovering, 5=unknown).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "blue", "text": "baseline" },
+                "1": { "color": "green", "text": "healthy_optimised" },
+                "2": { "color": "yellow", "text": "degraded" },
+                "3": { "color": "red", "text": "incident" },
+                "4": { "color": "orange", "text": "recovering" },
+                "5": { "color": "purple", "text": "unknown" },
+                "6": { "color": "purple", "text": "manual_override" },
+                "7": { "color": "red", "text": "faulted" }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "id": 7,
+      "options": { "alignValue": "left", "mergeValues": true, "showValue": "auto" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_governor_operating_mode",
+          "legendFormat": "Governor Mode",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_budget_exception_active",
+          "legendFormat": "Budget Exception",
+          "refId": "B"
+        }
+      ],
+      "title": "Governor Operating Mode & Budget Exception Timeline",
+      "type": "state-timeline"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 102,
+      "title": "Governor Transitions & Live Service Error / Latency Signals",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Persisted governor transition counts grouped by lifecycle status (completed, blocked, failed, rolled_back).",
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 16 },
+      "id": 8,
+      "options": { "orientation": "horizontal", "showValue": "always" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_governor_transitions_count",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Governor Transitions by Status",
+      "type": "barchart"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Live technical HTTP error rate per service (excludes intentional payment declines).",
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 16 },
+      "id": 9,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum by (service_name) (rate(demo_http_technical_errors_total[1m])) / clamp_min(sum by (service_name) (rate(demo_http_requests_total[1m])), 0.001)",
+          "legendFormat": "{{service_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Live Technical Error Ratio by Service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Live p95 HTTP request latency in milliseconds by service.",
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "decimals": 1 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 16 },
+      "id": 10,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "histogram_quantile(0.95, sum by (service_name, le) (rate(demo_http_request_duration_ms_milliseconds_bucket[1m])))",
+          "legendFormat": "{{service_name}} p95",
+          "refId": "A"
+        }
+      ],
+      "title": "Live p95 Latency by Service",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["signalsense", "incidents", "governor"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "SignalSense Incident & Governor Monitoring",
+  "uid": "signalsense-incident-monitoring",
+  "version": 1
+}

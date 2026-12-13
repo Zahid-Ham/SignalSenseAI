@@ -1,0 +1,351 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "SignalSense AI cross-signal telemetry overview: service request rates, technical errors vs business outcomes, latency percentiles, Loki log volume, and Tempo distributed trace drill-down.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": ["signalsense"],
+      "targetBlank": false,
+      "title": "SignalSense Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Application Traffic, Errors & Business Outcomes",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Aggregate HTTP request rate across selected services.",
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(demo_http_requests_total{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m]))",
+          "legendFormat": "Req/s",
+          "refId": "A"
+        }
+      ],
+      "title": "Total Request Rate",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Technical HTTP error ratio across selected services (excludes intentional business declines).",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.02 },
+              { "color": "red", "value": 0.05 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(demo_http_technical_errors_total{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m])) / clamp_min(sum(rate(demo_http_requests_total{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m])), 0.001)",
+          "legendFormat": "Error Ratio",
+          "refId": "A"
+        }
+      ],
+      "title": "Technical Error Ratio",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Overall p95 HTTP request latency in milliseconds across selected services.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 250 },
+              { "color": "red", "value": 500 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(demo_http_request_duration_ms_milliseconds_bucket{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m])))",
+          "legendFormat": "p95 Latency",
+          "refId": "A"
+        }
+      ],
+      "title": "p95 Request Latency",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "signalsense-loki" },
+      "description": "Total Loki log record ingestion rate across selected services.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "signalsense-loki" },
+          "expr": "sum(rate({service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m]))",
+          "legendFormat": "Logs/s",
+          "refId": "A"
+        }
+      ],
+      "title": "Loki Log Rate",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "HTTP request rate per service.",
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 5,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum by (service_name) (rate(demo_http_requests_total{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m]))",
+          "legendFormat": "{{service_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Request Rate by Service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "p95 and p50 HTTP request latency per service.",
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "decimals": 1 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "id": 6,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "histogram_quantile(0.95, sum by (service_name, le) (rate(demo_http_request_duration_ms_milliseconds_bucket{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m])))",
+          "legendFormat": "{{service_name}} p95",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "histogram_quantile(0.50, sum by (service_name, le) (rate(demo_http_request_duration_ms_milliseconds_bucket{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m])))",
+          "legendFormat": "{{service_name}} p50",
+          "refId": "B"
+        }
+      ],
+      "title": "Latency Percentiles by Service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "E-commerce business outcomes: orders and payments completed, declined, or technically failed.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 14 },
+      "id": 7,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(demo_orders_completed_total{service_namespace=~\"$namespace\"}[1m]))",
+          "legendFormat": "Orders Completed/s",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(demo_orders_failed_total{service_namespace=~\"$namespace\"}[1m]))",
+          "legendFormat": "Orders Failed/s",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(demo_payments_declined_total{service_namespace=~\"$namespace\"}[1m]))",
+          "legendFormat": "Payments Declined/s",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(demo_payments_technical_failures_total{service_namespace=~\"$namespace\"}[1m]))",
+          "legendFormat": "Payment Tech Failures/s",
+          "refId": "D"
+        }
+      ],
+      "title": "Business Outcomes vs Technical Failures",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "signalsense-loki" },
+      "description": "Log ingestion rate by service from Grafana Loki.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 14 },
+      "id": 8,
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "signalsense-loki" },
+          "expr": "sum by (service_name) (rate({service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m]))",
+          "legendFormat": "{{service_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Log Rate by Service (Loki)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 21 },
+      "id": 101,
+      "title": "Logs & Distributed Traces Drill-Down",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "signalsense-loki" },
+      "description": "Recent error, warning, and failure logs in Loki (includes trace_id link to Tempo).",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 22 },
+      "id": 9,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "showCommonLabels": false,
+        "showLabels": true,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "signalsense-loki" },
+          "expr": "{service_namespace=~\"$namespace\", service_name=~\"$service\"} |~ \"(?i)(error|warn|exception|declined|timeout|failed)\"",
+          "refId": "A"
+        }
+      ],
+      "title": "Recent Warning & Error Logs (Loki)",
+      "type": "logs"
+    },
+    {
+      "datasource": { "type": "tempo", "uid": "signalsense-tempo" },
+      "description": "Recent distributed traces from Grafana Tempo matching selected services.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 22 },
+      "id": 10,
+      "targets": [
+        {
+          "datasource": { "type": "tempo", "uid": "signalsense-tempo" },
+          "limit": 20,
+          "query": "{resource.service.name=~\"$service\"}",
+          "queryType": "traceqlSearch",
+          "refId": "A"
+        }
+      ],
+      "title": "Recent Distributed Traces (Tempo)",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["signalsense", "telemetry"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "signalsense-demo", "value": "signalsense-demo" },
+        "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+        "definition": "label_values(demo_http_requests_total, service_namespace)",
+        "includeAll": true,
+        "allValue": ".+",
+        "multi": false,
+        "name": "namespace",
+        "query": { "query": "label_values(demo_http_requests_total, service_namespace)", "refId": "StandardVariableQuery" },
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+        "definition": "label_values(demo_http_requests_total{service_namespace=~\"$namespace\"}, service_name)",
+        "includeAll": true,
+        "allValue": ".+",
+        "multi": true,
+        "name": "service",
+        "query": { "query": "label_values(demo_http_requests_total{service_namespace=~\"$namespace\"}, service_name)", "refId": "StandardVariableQuery" },
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "SignalSense Telemetry Overview",
+  "uid": "signalsense-telemetry-overview",
+  "version": 1
+}

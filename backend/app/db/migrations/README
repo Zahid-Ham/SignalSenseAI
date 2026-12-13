@@ -1,0 +1,2 @@
+SignalSense AI database migrations managed by Alembic.
+Target metadata and database URL are loaded dynamically from app.db.base.Base and app.core.config.Settings.

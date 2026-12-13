@@ -1,0 +1,343 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "SignalSense AI FinOps cost intelligence: illustrative estimated monthly telemetry cost, signal-level cost breakdown, conservative/base/optimistic savings opportunities (not achieved savings), and monthly budget utilisation.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": ["signalsense"],
+      "targetBlank": false,
+      "title": "SignalSense Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Estimated Monthly Cost & Budget Posture (Illustrative USD)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Latest persisted illustrative monthly telemetry cost estimate across metrics, logs, and traces.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "noValue": "Unavailable (run cost estimation)",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 80 },
+              { "color": "red", "value": 100 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_cost_total_monthly_usd",
+          "legendFormat": "Estimated Monthly Cost",
+          "refId": "A"
+        }
+      ],
+      "title": "Estimated Monthly Telemetry Cost",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Configured monthly telemetry budget limit in USD.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "noValue": "Unavailable",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 6, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_budget_monthly_usd",
+          "legendFormat": "Monthly Budget",
+          "refId": "A"
+        }
+      ],
+      "title": "Monthly Budget Limit",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Projected monthly telemetry cost as a percentage of the configured monthly budget.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "Unavailable",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 80 },
+              { "color": "red", "value": 100 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 10, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_budget_utilisation_pct",
+          "legendFormat": "Utilisation %",
+          "refId": "A"
+        }
+      ],
+      "title": "Budget Utilisation",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Indicates whether an incident/degraded budget exception is active (budget caps do not suppress diagnostic visibility during incidents).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "color": "green", "text": "NORMAL" }, "1": { "color": "orange", "text": "EXCEPTION ACTIVE" } }, "type": "value" }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 15, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_budget_exception_active",
+          "legendFormat": "Budget Exception",
+          "refId": "A"
+        }
+      ],
+      "title": "Incident Budget Exception",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Age in seconds of the latest persisted cost snapshot.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "noValue": "Unavailable",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1800 },
+              { "color": "red", "value": 3600 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 1 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_cost_freshness_seconds",
+          "legendFormat": "Snapshot Age",
+          "refId": "A"
+        }
+      ],
+      "title": "Cost Snapshot Freshness",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "id": 101,
+      "title": "Signal Breakdown & Projected Savings Opportunities",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Estimated monthly cost attributed by telemetry signal (metrics, logs, traces).",
+      "fieldConfig": {
+        "defaults": { "unit": "currencyUSD", "decimals": 4 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "id": 6,
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xTickLabelRotation": 0
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_cost_estimated_monthly_usd",
+          "legendFormat": "{{signal}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Estimated Monthly Cost by Signal",
+      "type": "barchart"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Projected monthly savings opportunities (conservative, base, optimistic). These are modelled opportunities, distinct from measured achieved savings in Optimisation Results.",
+      "fieldConfig": {
+        "defaults": { "unit": "currencyUSD", "decimals": 4 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "id": 7,
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xTickLabelRotation": 0
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_cost_savings_monthly_usd",
+          "legendFormat": "{{tier}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Projected Monthly Savings Opportunities (Conservative / Base / Optimistic)",
+      "type": "barchart"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 102,
+      "title": "Cost & Budget Trend Over Time",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Time series of estimated monthly cost vs configured monthly budget and projected overrun.",
+      "fieldConfig": {
+        "defaults": { "unit": "currencyUSD", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "id": 8,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_cost_total_monthly_usd",
+          "legendFormat": "Estimated Monthly Cost",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_budget_monthly_usd",
+          "legendFormat": "Monthly Budget",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_budget_overrun_usd",
+          "legendFormat": "Projected Overrun",
+          "refId": "C"
+        }
+      ],
+      "title": "Estimated Monthly Cost vs Budget",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Time series of estimated monthly cost by telemetry signal.",
+      "fieldConfig": {
+        "defaults": { "unit": "currencyUSD", "decimals": 4 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "id": 9,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_cost_estimated_monthly_usd",
+          "legendFormat": "{{signal}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Signal Cost Trend",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": ["signalsense", "finops"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "title": "SignalSense Cost Intelligence",
+  "uid": "signalsense-cost-intelligence",
+  "version": 1
+}

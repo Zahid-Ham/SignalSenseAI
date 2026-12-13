@@ -1,0 +1,28 @@
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.eyebrow-badge--upper {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  padding: 0.38rem 0.85rem;
+}
+
+.text-primary-accent {
+  color: var(--color-primary);
+}

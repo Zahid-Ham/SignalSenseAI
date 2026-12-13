@@ -1,0 +1,100 @@
+.problem-section {
+  padding-block: clamp(3.25rem, 6vw, 5.25rem);
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.problem-section__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: clamp(2.25rem, 4.5vw, 4rem);
+}
+
+.problem-section__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.problem-section__title {
+  font-size: var(--text-section);
+  font-weight: var(--weight-extrabold);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+}
+
+.problem-section__description {
+  max-width: 500px;
+  font-size: 1rem;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.problem-section__items {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  margin-top: var(--space-2);
+}
+
+.problem-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+}
+
+.problem-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  flex-shrink: 0;
+}
+
+.problem-item__icon--red {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+  border: 1px solid var(--color-error-border);
+}
+
+.problem-item__icon--amber {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning-border);
+}
+
+.problem-item__icon--purple {
+  background-color: var(--color-purple-bg);
+  color: var(--color-purple);
+  border: 1px solid var(--color-purple-border);
+}
+
+.problem-item__title {
+  font-size: 1rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  line-height: 1.3;
+}
+
+.problem-item__desc {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+@media (max-width: 1060px) {
+  .problem-section__grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-10);
+  }
+
+  .problem-section__description {
+    max-width: 660px;
+  }
+}

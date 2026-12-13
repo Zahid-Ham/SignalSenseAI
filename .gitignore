@@ -1,0 +1,83 @@
+# ==============================================================================
+# SignalSense AI — Repository Ignore Rules
+# ==============================================================================
+
+# --- Environment files (preserve .env.example) ---
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# --- Node.js & Frontend build output ---
+node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Python virtual environments & bytecode ---
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.Python
+
+# --- Test caches & coverage output ---
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+.tox/
+.nox/
+playwright-report/
+test-results/
+.eslintcache
+
+# --- Local SQLite databases ---
+*.db
+*.sqlite
+*.sqlite3
+data/database/*
+!data/database/.gitkeep
+
+# --- Runtime-generated Collector configurations ---
+infrastructure/otel-collector/generated/*
+!infrastructure/otel-collector/generated/.gitkeep
+
+# --- Generated evaluation results, ground truth & exports ---
+data/evaluations/*
+!data/evaluations/.gitkeep
+data/ground-truth/*
+!data/ground-truth/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+
+# --- Runtime logs ---
+*.log
+logs/
+
+# --- Temporary files, editors & OS metadata ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json

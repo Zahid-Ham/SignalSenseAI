@@ -1,0 +1,297 @@
+# SignalSense AI — Local Observability Infrastructure
+# Pins stable official images, binds host ports to 127.0.0.1, and uses named volumes.
+# Does not containerise frontend, backend, or demo microservices.
+
+name: ${COMPOSE_PROJECT_NAME:-signalsense-ai}
+
+networks:
+  signalsense-net:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  loki_data:
+  tempo_data:
+  grafana_data:
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:${OTEL_COLLECTOR_VERSION:-0.159.0}
+    container_name: signalsense-otel-collector
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${OTEL_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${OTEL_HTTP_PORT:-4318}:4318"
+      - "127.0.0.1:${OTEL_HEALTH_PORT:-13133}:13133"
+    volumes:
+      - ./infrastructure/otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    mem_limit: 512m
+
+  prometheus:
+    image: prom/prometheus:${PROMETHEUS_VERSION:-v3.2.1}
+    container_name: signalsense-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-7d}"
+      - "--web.enable-lifecycle"
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infrastructure/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    mem_limit: 512m
+
+  loki:
+    image: grafana/loki:${LOKI_VERSION:-3.4.2}
+    container_name: signalsense-loki
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${LOKI_PORT:-3100}:3100"
+    volumes:
+      - ./infrastructure/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - loki_data:/loki
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3100/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    mem_limit: 512m
+
+  tempo:
+    image: grafana/tempo:${TEMPO_VERSION:-2.7.2}
+    container_name: signalsense-tempo
+    command: ["-config.file=/etc/tempo/tempo-config.yaml"]
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${TEMPO_PORT:-3200}:3200"
+    volumes:
+      - ./infrastructure/tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - tempo_data:/var/tempo
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3200/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    mem_limit: 512m
+
+  grafana:
+    image: grafana/grafana:${GRAFANA_VERSION:-11.6.0}
+    container_name: signalsense-grafana
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-signalsense-local-dev}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./infrastructure/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./infrastructure/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 15s
+    mem_limit: 512m
+
+  user-service:
+    profiles: ["demo"]
+    build:
+      context: ./demo-services
+      dockerfile: user-service/Dockerfile
+    container_name: signalsense-user-service
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${USER_SERVICE_PORT:-8004}:8004"
+    environment:
+      DEMO_SERVICE_NAME: user-service
+      DEMO_SERVICE_NAMESPACE: signalsense-demo
+      DEMO_SERVICE_VERSION: 0.1.0
+      DEMO_DEPLOYMENT_ENV: local-demo
+      DEMO_PORT: 8004
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: otel-collector:4317
+      OTEL_EXPORTER_OTLP_INSECURE: "true"
+      DEMO_FAULT_CONTROLS_ENABLED: "true"
+      DEMO_MAX_ARTIFICIAL_LATENCY_MS: "5000"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    mem_limit: 256m
+
+  payment-service:
+    profiles: ["demo"]
+    build:
+      context: ./demo-services
+      dockerfile: payment-service/Dockerfile
+    container_name: signalsense-payment-service
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${PAYMENT_SERVICE_PORT:-8003}:8003"
+    environment:
+      DEMO_SERVICE_NAME: payment-service
+      DEMO_SERVICE_NAMESPACE: signalsense-demo
+      DEMO_SERVICE_VERSION: 0.1.0
+      DEMO_DEPLOYMENT_ENV: local-demo
+      DEMO_PORT: 8003
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: otel-collector:4317
+      OTEL_EXPORTER_OTLP_INSECURE: "true"
+      DEMO_FAULT_CONTROLS_ENABLED: "true"
+      DEMO_MAX_ARTIFICIAL_LATENCY_MS: "5000"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    mem_limit: 256m
+
+  order-service:
+    profiles: ["demo"]
+    build:
+      context: ./demo-services
+      dockerfile: order-service/Dockerfile
+    container_name: signalsense-order-service
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${ORDER_SERVICE_PORT:-8002}:8002"
+    environment:
+      DEMO_SERVICE_NAME: order-service
+      DEMO_SERVICE_NAMESPACE: signalsense-demo
+      DEMO_SERVICE_VERSION: 0.1.0
+      DEMO_DEPLOYMENT_ENV: local-demo
+      DEMO_PORT: 8002
+      PAYMENT_SERVICE_URL: http://payment-service:8003
+      DEMO_HTTP_TIMEOUT_SECONDS: "5.0"
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: otel-collector:4317
+      OTEL_EXPORTER_OTLP_INSECURE: "true"
+      DEMO_FAULT_CONTROLS_ENABLED: "true"
+      DEMO_MAX_ARTIFICIAL_LATENCY_MS: "5000"
+    depends_on:
+      otel-collector:
+        condition: service_started
+      payment-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    mem_limit: 256m
+
+  api-gateway:
+    profiles: ["demo"]
+    build:
+      context: ./demo-services
+      dockerfile: api-gateway/Dockerfile
+    container_name: signalsense-api-gateway
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - signalsense-net
+    ports:
+      - "127.0.0.1:${API_GATEWAY_PORT:-8001}:8001"
+    environment:
+      DEMO_SERVICE_NAME: api-gateway
+      DEMO_SERVICE_NAMESPACE: signalsense-demo
+      DEMO_SERVICE_VERSION: 0.1.0
+      DEMO_DEPLOYMENT_ENV: local-demo
+      DEMO_PORT: 8001
+      USER_SERVICE_URL: http://user-service:8004
+      ORDER_SERVICE_URL: http://order-service:8002
+      DEMO_HTTP_TIMEOUT_SECONDS: "8.0"
+      OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: otel-collector:4317
+      OTEL_EXPORTER_OTLP_INSECURE: "true"
+      DEMO_FAULT_CONTROLS_ENABLED: "true"
+      DEMO_MAX_ARTIFICIAL_LATENCY_MS: "5000"
+    depends_on:
+      otel-collector:
+        condition: service_started
+      user-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    mem_limit: 256m

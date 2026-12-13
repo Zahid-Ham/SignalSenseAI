@@ -1,0 +1,113 @@
+:root {
+  color-scheme: light;
+
+  /* Brand & Accent */
+  --color-primary: #008c76;
+  --color-primary-hover: #007563;
+  --color-primary-active: #006353;
+  --color-primary-light: #e5f6f1;
+  --color-primary-soft: #eef8f5;
+  --color-primary-border: #b8e4d7;
+
+  /* Surfaces */
+  --color-bg-main: #fafcfb;
+  --color-bg-subtle: #f3f7f6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8faf9;
+
+  /* Text */
+  --color-text-primary: #101828;
+  --color-text-secondary: #475467;
+  --color-text-muted: #667085;
+  --color-text-inverse: #ffffff;
+
+  /* Borders */
+  --color-border: #e4e9e7;
+  --color-border-strong: #cdd6d3;
+
+  /* Semantic */
+  --color-success: #059669;
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #a7f3d0;
+
+  --color-warning: #d97706;
+  --color-warning-bg: #fff7ed;
+  --color-warning-border: #fed7aa;
+
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+
+  --color-purple: #8b5cf6;
+  --color-purple-bg: #f5f3ff;
+  --color-purple-border: #ddd6fe;
+
+  /* Charts */
+  --color-chart-teal: #008c76;
+  --color-chart-green: #10b981;
+  --color-chart-blue: #3b82f6;
+  --color-chart-purple: #8b5cf6;
+  --color-chart-neutral: #cbd5e1;
+  --color-chart-rose-soft: #f5b7be;
+  --color-chart-mint-soft: #6ad1b7;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-hero: clamp(2.2rem, 3.6vw, 3.25rem);
+  --text-section: clamp(2rem, 3.3vw, 2.85rem);
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.25;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* Spacing (4px / 8px system) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-sm: 0 2px 6px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.06), 0 2px 6px rgba(16, 24, 40, 0.04);
+  --shadow-preview: 0 22px 48px rgba(16, 24, 40, 0.08), 0 4px 14px rgba(0, 140, 118, 0.06);
+
+  /* Layout */
+  --container-max: 1280px;
+  --navbar-height: 76px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}

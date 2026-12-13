@@ -1,0 +1,311 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "SignalSense AI cardinality & telemetry waste analysis: active metric series, high-cardinality noise events, repetitive log patterns, persisted waste findings, and diagnostic protection.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": ["signalsense"],
+      "targetBlank": false,
+      "title": "SignalSense Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Waste Detection Engine & Cardinality Summary",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Total persisted telemetry waste analysis runs.",
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_analysis_runs_count",
+          "legendFormat": "Analysis Runs",
+          "refId": "A"
+        }
+      ],
+      "title": "Waste Analysis Runs",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Execution duration in seconds of the latest completed waste analysis run.",
+      "fieldConfig": {
+        "defaults": { "unit": "s", "decimals": 3, "noValue": "No run yet" },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_analysis_duration_seconds",
+          "legendFormat": "Duration",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest Analysis Duration",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Age in seconds of the latest waste analysis run.",
+      "fieldConfig": {
+        "defaults": { "unit": "s", "decimals": 0, "noValue": "No run yet" },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_analysis_freshness_seconds",
+          "legendFormat": "Freshness",
+          "refId": "A"
+        }
+      ],
+      "title": "Analysis Freshness",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Total active Prometheus TSDB head series.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5000 },
+              { "color": "red", "value": 20000 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "prometheus_tsdb_head_series",
+          "legendFormat": "Active Head Series",
+          "refId": "A"
+        }
+      ],
+      "title": "Total Prometheus Active Series",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Latest waste analysis findings split by signal and protection classification.",
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 1 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_analysis_findings_count",
+          "legendFormat": "{{signal}} ({{classification}})",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest Waste Findings",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "id": 101,
+      "title": "Live Metric Cardinality & Synthetic Noise Signals",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Active time-series count per service in Prometheus.",
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "id": 6,
+      "options": { "orientation": "horizontal", "showValue": "always" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "count by (service_name) ({service_namespace=~\"$namespace\", service_name=~\"$service\"})",
+          "legendFormat": "{{service_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Metric Series by Service",
+      "type": "barchart"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "High-cardinality synthetic noise event rate by service.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "id": 7,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum by (service_name) (rate(demo_noise_high_cardinality_events_total{service_namespace=~\"$namespace\", service_name=~\"$service\"}[1m]))",
+          "legendFormat": "{{service_name}}",
+          "refId": "A"
+        }
+      ],
+      "title": "High-Cardinality Noise Event Rate",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 },
+      "id": 102,
+      "title": "Repetitive Log Noise & Recommendations",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "signalsense-loki" },
+      "description": "Rate of synthetic repetitive noise logs (matching noise_marker) per service.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 16 },
+      "id": 8,
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "signalsense-loki" },
+          "expr": "sum by (service_name) (rate({service_namespace=~\"$namespace\", service_name=~\"$service\"} |= \"noise_marker\" [1m]))",
+          "legendFormat": "{{service_name}} noise_marker",
+          "refId": "A"
+        }
+      ],
+      "title": "Synthetic Repetitive Noise Log Rate (Loki)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Persisted optimisation recommendations grouped by category.",
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 0 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 16 },
+      "id": 9,
+      "options": { "orientation": "horizontal", "showValue": "always" },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_recommendations_count",
+          "legendFormat": "{{category}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Recommendations by Category",
+      "type": "barchart"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": ["signalsense", "waste"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "signalsense-demo", "value": "signalsense-demo" },
+        "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+        "definition": "label_values(demo_http_requests_total, service_namespace)",
+        "includeAll": true,
+        "allValue": ".+",
+        "multi": false,
+        "name": "namespace",
+        "query": { "query": "label_values(demo_http_requests_total, service_namespace)", "refId": "StandardVariableQuery" },
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+        "definition": "label_values(demo_http_requests_total{service_namespace=~\"$namespace\"}, service_name)",
+        "includeAll": true,
+        "allValue": ".+",
+        "multi": true,
+        "name": "service",
+        "query": { "query": "label_values(demo_http_requests_total{service_namespace=~\"$namespace\"}, service_name)", "refId": "StandardVariableQuery" },
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "SignalSense Cardinality & Waste Analysis",
+  "uid": "signalsense-cardinality-analysis",
+  "version": 1
+}

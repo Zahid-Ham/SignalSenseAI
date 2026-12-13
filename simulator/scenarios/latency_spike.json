@@ -1,0 +1,34 @@
+{
+  "name": "latency_spike",
+  "description": "Controlled slow-payment latency spike (900ms on 50% of checkouts) with recovery.",
+  "version": "1.0.0",
+  "seed": 42,
+  "target_url": "http://127.0.0.1:8001",
+  "request_timeout_seconds": 10.0,
+  "max_concurrency": 8,
+  "max_total_requests": 500,
+  "request_mix": {
+    "checkout_weight": 0.85,
+    "user_lookup_weight": 0.15,
+    "order_create_weight": 0.0
+  },
+  "phases": [
+    {
+      "name": "healthy_baseline",
+      "duration_seconds": 20,
+      "target_rps": 3.0
+    },
+    {
+      "name": "slow_payment_spike",
+      "duration_seconds": 30,
+      "target_rps": 3.0,
+      "slow_prob": 0.5,
+      "latency_ms": 900
+    },
+    {
+      "name": "recovery",
+      "duration_seconds": 20,
+      "target_rps": 3.0
+    }
+  ]
+}

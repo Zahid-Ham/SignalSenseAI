@@ -1,0 +1,33 @@
+{
+  "name": "high_cardinality",
+  "description": "Bounded high-cardinality metric noise generation using demo_noise_high_cardinality_events_total.",
+  "version": "1.0.0",
+  "seed": 42,
+  "target_url": "http://127.0.0.1:8001",
+  "request_timeout_seconds": 10.0,
+  "max_concurrency": 6,
+  "max_total_requests": 500,
+  "request_mix": {
+    "checkout_weight": 0.9,
+    "user_lookup_weight": 0.1,
+    "order_create_weight": 0.0
+  },
+  "phases": [
+    {
+      "name": "healthy_baseline",
+      "duration_seconds": 10,
+      "target_rps": 2.0
+    },
+    {
+      "name": "high_cardinality_noise",
+      "duration_seconds": 25,
+      "target_rps": 4.0,
+      "high_cardinality_noise": true
+    },
+    {
+      "name": "recovery",
+      "duration_seconds": 10,
+      "target_rps": 2.0
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# SignalSense AI — Illustrative Default Pricing Profile (Provider-Independent)
+# WARNING: These rates are illustrative demonstration assumptions, NOT official
+# cloud vendor pricing (Grafana Cloud, Datadog, New Relic, AWS, etc.).
+# Self-hosted Docker infrastructure does not incur these commercial charges.
+
+profile_name: "illustrative-observability-standard"
+description: "Illustrative provider-independent observability pricing profile for local FinOps modelling."
+currency: "USD"
+pricing_model_type: "hybrid_signal_based"
+pricing_version: "1.0.0"
+source_description: "SignalSense AI illustrative demonstration baseline"
+is_illustrative: true
+billing_month_days: 30
+
+# Metrics billing: choose one primary ingestion/series model ('active_series' or 'per_million_samples')
+metric_billing_model: "active_series"
+metric_price_per_active_series_month: "0.1500"
+metric_price_per_million_samples: "0.1000"
+metric_storage_enabled: true
+metric_price_per_gb_month_storage: "0.1000"
+metric_retention_days: 30
+metric_bytes_per_sample_estimate: 2
+metric_scrape_interval_seconds: 15
+
+# Logs billing
+log_billing_model: "per_gb_ingested"
+log_price_per_gb_ingested: "0.5000"
+log_price_per_million_records: "0.2500"
+log_storage_enabled: true
+log_price_per_gb_month_storage: "0.0300"
+log_retention_days: 30
+log_metadata_overhead_bytes: 160
+log_storage_to_ingestion_ratio: "0.35"
+
+# Traces billing
+trace_billing_model: "per_gb_ingested"
+trace_price_per_gb_ingested: "0.5000"
+trace_price_per_million_spans: "0.4000"
+trace_storage_enabled: true
+trace_price_per_gb_month_storage: "0.0300"
+trace_retention_days: 14
+trace_bytes_per_span_estimate: 512
+trace_storage_to_ingestion_ratio: "0.40"

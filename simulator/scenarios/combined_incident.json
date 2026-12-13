@@ -1,0 +1,45 @@
+{
+  "name": "combined_incident",
+  "description": "Combined hackathon demonstration scenario: baseline, traffic burst, payment errors, latency, noise, and recovery.",
+  "version": "1.0.0",
+  "seed": 42,
+  "target_url": "http://127.0.0.1:8001",
+  "request_timeout_seconds": 10.0,
+  "max_concurrency": 10,
+  "max_total_requests": 1000,
+  "request_mix": {
+    "checkout_weight": 0.85,
+    "user_lookup_weight": 0.15,
+    "order_create_weight": 0.0
+  },
+  "phases": [
+    {
+      "name": "healthy_baseline",
+      "duration_seconds": 15,
+      "target_rps": 2.0
+    },
+    {
+      "name": "flash_traffic_and_noise",
+      "duration_seconds": 20,
+      "target_rps": 6.0,
+      "high_cardinality_noise": true,
+      "repetitive_log_noise": true
+    },
+    {
+      "name": "combined_payment_incident",
+      "duration_seconds": 30,
+      "target_rps": 4.0,
+      "technical_error_prob": 0.25,
+      "payment_decline_prob": 0.1,
+      "slow_prob": 0.25,
+      "latency_ms": 800,
+      "high_cardinality_noise": true,
+      "repetitive_log_noise": true
+    },
+    {
+      "name": "recovery",
+      "duration_seconds": 15,
+      "target_rps": 2.0
+    }
+  ]
+}

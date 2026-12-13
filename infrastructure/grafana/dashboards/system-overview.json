@@ -1,0 +1,444 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "SignalSense AI infrastructure health: OpenTelemetry Collector pipeline throughput, queue pressure, resource usage, Prometheus scrape targets, and SignalSense backend API health.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": ["signalsense"],
+      "targetBlank": false,
+      "title": "SignalSense Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Infrastructure & Backend Availability",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Prometheus scrape target status (1 = UP, 0 = DOWN) across Prometheus, OpenTelemetry Collector, and SignalSense AI backend.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "color": "red", "text": "DOWN" }, "1": { "color": "green", "text": "UP" } }, "type": "value" }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "up",
+          "legendFormat": "{{job}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Scrape Targets Status",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "OpenTelemetry Collector process uptime in seconds.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 8, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "otelcol_process_uptime",
+          "legendFormat": "Collector Uptime",
+          "refId": "A"
+        }
+      ],
+      "title": "Collector Uptime",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Current Prometheus TSDB active head series across all scraped targets.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 5000 },
+              { "color": "red", "value": 20000 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 12, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "prometheus_tsdb_head_series",
+          "legendFormat": "Head Series",
+          "refId": "A"
+        }
+      ],
+      "title": "Prometheus TSDB Head Series",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "SignalSense AI backend availability reported by its /metrics endpoint.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "color": "red", "text": "UNAVAILABLE" }, "1": { "color": "green", "text": "AVAILABLE" } }, "type": "value" }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 16, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "signalsense_backend_up",
+          "legendFormat": "Backend",
+          "refId": "A"
+        }
+      ],
+      "title": "Backend Intelligence Exporter",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "OpenTelemetry Collector resident set size (RSS) memory.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 268435456 },
+              { "color": "red", "value": 402653184 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 1 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "otelcol_process_memory_rss",
+          "legendFormat": "RSS Memory",
+          "refId": "A"
+        }
+      ],
+      "title": "Collector Memory RSS",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "id": 101,
+      "title": "OpenTelemetry Collector Pipeline Throughput & Errors",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Rate of spans, metric points, and log records accepted by the Collector OTLP receiver.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "id": 6,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_receiver_accepted_spans[1m]))",
+          "legendFormat": "Accepted Spans/s",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_receiver_accepted_metric_points[1m]))",
+          "legendFormat": "Accepted Metric Points/s",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_receiver_accepted_log_records[1m]))",
+          "legendFormat": "Accepted Log Records/s",
+          "refId": "C"
+        }
+      ],
+      "title": "Collector Receiver Accepted Throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Rate of spans, metric points, and log records exported by Collector exporters to Tempo, Prometheus, and Loki.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 7 },
+      "id": 7,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_exporter_sent_spans[1m]))",
+          "legendFormat": "Exported Spans/s",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_exporter_sent_metric_points[1m]))",
+          "legendFormat": "Exported Metric Points/s",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_exporter_sent_log_records[1m]))",
+          "legendFormat": "Exported Log Records/s",
+          "refId": "C"
+        }
+      ],
+      "title": "Collector Exporter Sent Throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Collector receiver refused telemetry and exporter send failures. Note: exporter send_failed counters only appear after a failure occurs.",
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "decimals": 3 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 15 },
+      "id": 8,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_receiver_refused_spans[1m]))",
+          "legendFormat": "Refused Spans/s",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_receiver_refused_metric_points[1m]))",
+          "legendFormat": "Refused Metric Points/s",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_receiver_refused_log_records[1m]))",
+          "legendFormat": "Refused Log Records/s",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_exporter_send_failed_spans[1m]))",
+          "legendFormat": "Failed Export Spans/s",
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum(rate(otelcol_exporter_send_failed_log_records[1m]))",
+          "legendFormat": "Failed Export Logs/s",
+          "refId": "E"
+        }
+      ],
+      "title": "Collector Refused & Export Failure Rates",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "Collector exporter queue occupancy vs configured capacity and Collector CPU usage.",
+      "fieldConfig": {
+        "defaults": { "unit": "short", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 15 },
+      "id": 9,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "otelcol_exporter_queue_size",
+          "legendFormat": "Queue Size ({{exporter}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "otelcol_exporter_queue_capacity",
+          "legendFormat": "Queue Capacity ({{exporter}})",
+          "refId": "B"
+        }
+      ],
+      "title": "Collector Exporter Queue Size vs Capacity",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "id": 102,
+      "title": "Collector Resource Usage & SignalSense Backend API",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "OpenTelemetry Collector CPU cores consumed (rate of process CPU seconds).",
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit", "decimals": 3 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 23 },
+      "id": 10,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "rate(otelcol_process_cpu_seconds[1m])",
+          "legendFormat": "Collector CPU",
+          "refId": "A"
+        }
+      ],
+      "title": "Collector CPU Usage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "SignalSense AI FastAPI backend HTTP request rate by method and status class.",
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "decimals": 2 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 23 },
+      "id": 11,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "sum by (method, status_class) (rate(signalsense_api_requests_total[1m]))",
+          "legendFormat": "{{method}} {{status_class}}",
+          "refId": "A"
+        }
+      ],
+      "title": "SignalSense Backend API Request Rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+      "description": "SignalSense AI FastAPI backend p95 and p50 HTTP request latency.",
+      "fieldConfig": {
+        "defaults": { "unit": "s", "decimals": 4 },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 23 },
+      "id": 12,
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(signalsense_api_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 Latency",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "signalsense-prometheus" },
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(signalsense_api_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p50 Latency",
+          "refId": "B"
+        }
+      ],
+      "title": "SignalSense Backend API Latency",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["signalsense", "infrastructure"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "SignalSense Infrastructure Health",
+  "uid": "signalsense-infra-overview",
+  "version": 2
+}

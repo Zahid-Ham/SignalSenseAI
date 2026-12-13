@@ -1,0 +1,32 @@
+{
+  "name": "normal_traffic",
+  "description": "Healthy baseline e-commerce traffic with mixed checkout and user lookup requests.",
+  "version": "1.0.0",
+  "seed": 42,
+  "target_url": "http://127.0.0.1:8001",
+  "request_timeout_seconds": 10.0,
+  "max_concurrency": 5,
+  "max_total_requests": 500,
+  "request_mix": {
+    "checkout_weight": 0.75,
+    "user_lookup_weight": 0.25,
+    "order_create_weight": 0.0
+  },
+  "phases": [
+    {
+      "name": "warm_up",
+      "duration_seconds": 10,
+      "target_rps": 3.0
+    },
+    {
+      "name": "stable_traffic",
+      "duration_seconds": 40,
+      "target_rps": 3.0
+    },
+    {
+      "name": "final_observation",
+      "duration_seconds": 10,
+      "target_rps": 3.0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# Pinned runtime dependencies for SignalSense AI backend.
+# Full transitive lock is captured in backend/requirements.lock.txt.
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+sqlalchemy==2.1.10
+alembic==1.20.1
+httpx==0.29.0
+tenacity==9.2.1
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+APScheduler==3.11.3
+PyYAML==6.0.4
+prometheus-client==0.26.0
+opentelemetry-api==1.46.1
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp-proto-grpc==1.46.1
+opentelemetry-instrumentation-fastapi==0.67b1
+opentelemetry-instrumentation-httpx==0.67b1
+opentelemetry-instrumentation-logging==0.67b1

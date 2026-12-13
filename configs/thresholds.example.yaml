@@ -1,0 +1,81 @@
+# SignalSense AI — Configurable Waste Detection Thresholds (Demonstration Heuristics)
+# These defaults are conservative initial heuristics for local observation,
+# not universally valid production standards.
+
+algorithm_version: "1.0.0"
+default_analysis_window: "15m"
+max_analysis_window_hours: 24
+max_services_per_analysis: 25
+max_metrics_per_analysis: 50
+max_metric_series_inspected: 2000
+max_labels_per_metric: 30
+max_log_records_retrieved: 500
+max_trace_search_results: 50
+max_full_traces_retrieved: 25
+max_spans_inspected: 2000
+max_analysis_concurrency: 2
+analysis_timeout_seconds: 25.0
+
+# Metric cardinality heuristics
+metric_min_series_for_cardinality: 5
+metric_high_series_threshold: 25
+metric_excessive_series_threshold: 100
+label_distinct_values_threshold: 10
+label_uniqueness_ratio_threshold: 0.5
+label_min_coverage_ratio: 0.5
+metric_growth_ratio_threshold: 2.0
+metric_min_growth_delta: 10
+
+# Log repetition heuristics
+log_min_sample_size: 5
+log_min_group_occurrences: 3
+log_repetition_share_threshold: 0.15
+log_high_repetition_count: 10
+
+# Trace similarity & protection heuristics
+trace_min_sample_size: 4
+trace_min_healthy_group_size: 3
+trace_slow_threshold_ms: 500.0
+trace_operation_slow_thresholds_ms:
+  "POST /api/v1/checkout": 500.0
+  "GET /api/v1/users/{user_id}": 250.0
+
+# Incident Detection & Anomaly Intelligence Heuristics (Command 11)
+incident_detection:
+  algorithm_version: "1.0.0"
+  observation_window_seconds: 120
+  evaluation_interval_seconds: 30
+  baseline_lookback_minutes: 60
+  min_baseline_observations: 4
+  min_request_count: 5
+  min_histogram_observations: 5
+  warning_error_rate: 0.05
+  critical_error_rate: 0.15
+  recovery_error_rate: 0.02
+  warning_p95_latency_ms: 500.0
+  critical_p95_latency_ms: 1000.0
+  recovery_p95_latency_ms: 350.0
+  relative_latency_increase_ratio: 2.0
+  request_rate_zscore_threshold: 3.5
+  request_rate_relative_spike_ratio: 2.5
+  min_consecutive_abnormal_for_incident: 2
+  min_consecutive_healthy_for_recovery: 2
+  recovery_hold_seconds: 30
+  correlation_window_seconds: 180
+  cooldown_seconds: 120
+  max_telemetry_age_seconds: 300
+  max_monitored_services: 25
+  max_concurrent_evaluations: 1
+  mad_floor_error_rate: 0.01
+  mad_floor_latency_ms: 25.0
+  mad_floor_rps: 0.2
+
+# Explainable Recommendation Engine Heuristics (Command 12)
+recommendations:
+  algorithm_version: "1.0.0"
+  max_analysis_age_minutes: 60
+  max_cost_age_minutes: 60
+  max_health_age_minutes: 10
+  max_recommendations_per_run: 50
+  default_log_reduction_fraction: 0.70
+  default_healthy_trace_retention_fraction: 0.25
